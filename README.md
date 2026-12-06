@@ -1,5 +1,7 @@
 # Quick Chat
 
+[Paseo plugin page](https://paseo.sh/plugins/5h0ov/quick-chat) · [npm](https://www.npmjs.com/package/@5h0ov/paseo-quick-chat) · [Changelog](CHANGELOG.md)
+
 Talk to an agent in [Paseo](https://paseo.sh) without picking a project first, and connect the chat to a project later if it turns into real work.
 
 - **Chat right away.** Click **Quick chats** in the sidebar and you're in Paseo's own new-chat tab, with its usual provider and model picker. No folder to choose.
@@ -15,7 +17,7 @@ Requirements:
 - Paseo 0.17.1 or later, with plugins enabled (**Settings → Plugins → Enable plugins**).
 - At least one agent provider (Claude Code, Codex, OpenCode, …) installed where the daemon runs.
 
-In the app, open **Settings → Plugins**, paste `npm:@5h0ov/paseo-quick-chat` as the plugin source, and install. Or, on the daemon host:
+In the app, find **Quick Chat** in the plugin gallery (**Settings → Plugins**) and install it, or paste `npm:@5h0ov/paseo-quick-chat` as the plugin source. Or, on the daemon host:
 
 ```bash
 paseo plugin install npm:@5h0ov/paseo-quick-chat

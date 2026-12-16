@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 (2026-12-16)
+
+- Requires Paseo 0.20 or later.
+- **Quick chats** in the sidebar shows a spinner while chats are working, a green dot when replies are ready to read, amber when one needs your input and red when one failed. Thanks to [@wooly99](https://github.com/wooly99) ([#1](https://github.com/5h0ov/paseo-quick-chat/pull/1)).
+- Folder search on a Mac skips your own Library folder (app data).
+- Folder search on Linux also looks on drives mounted under `/media` and `/run/media`, tells `Notes` from `notes`, and under WSL adds the Windows drives in the background so they don't hold up a search.
+- The **Connect to project** button uses Paseo's newer composer pill API.
+
 ## 0.3.0 (2026-12-05)
 
 - Requires Paseo 0.17.1 or later.

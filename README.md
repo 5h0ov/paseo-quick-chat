@@ -14,7 +14,7 @@ Talk to an agent in [Paseo](https://paseo.sh) without picking a project first, a
 
 Requirements:
 
-- Paseo 0.17.1 or later, with plugins enabled (**Settings → Plugins → Enable plugins**).
+- Paseo 0.20 or later, with plugins enabled (**Settings → Plugins → Enable plugins**).
 - At least one agent provider (Claude Code, Codex, OpenCode, …) installed where the daemon runs.
 
 In the app, find **Quick Chat** in the plugin gallery (**Settings → Plugins**) and install it, or paste `npm:@5h0ov/paseo-quick-chat` as the plugin source. Or, on the daemon host:
@@ -53,7 +53,6 @@ An agent can't change folders, so connecting a chat starts a new agent in the pr
 
 - The new agent in the project gets the chat as text, not the original session: tool output and reasoning aren't carried over.
 - Files a chat wrote are in the scratch folder, not in the project. The hand-off message says so.
-- Tested on Windows with Paseo 0.19.
 
 ## Development
 

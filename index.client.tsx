@@ -1,10 +1,10 @@
 import type { PluginClientContext } from "@getpaseo/plugin/client";
-import { SidebarRow } from "@getpaseo/plugin/client/ui";
 import { chatsWorkspace, isChat } from "./client/chats-workspace";
 import { OpenChats } from "./client/open-chats";
 import { contributePills } from "./client/pills";
 import { CHATS_SCREEN, CONNECT_SCREEN, ConnectScreen, OPEN_AGENT_SCREEN, OpenAgentScreen } from "./client/screens";
 import { SettingsScreen } from "./client/settings-screen";
+import { ChatsSidebarItem } from "./client/sidebar";
 
 export default function contribute(client: PluginClientContext) {
   const workspace = chatsWorkspace(client);
@@ -13,13 +13,7 @@ export default function contribute(client: PluginClientContext) {
     client.addSidebarHeaderItem({
       id: "chats",
       title: "Quick chats",
-      Component: ({ openScreen, currentScreen }) => (
-        <SidebarRow
-          icon="MessagesSquare"
-          active={currentScreen?.screenId === CHATS_SCREEN}
-          onPress={() => openScreen({ screenId: CHATS_SCREEN })}
-        />
-      ),
+      Component: (props) => <ChatsSidebarItem {...props} workspace={workspace} />,
     }),
     client.addSettingsScreen({ id: "preferences", title: "Open Preferences", icon: "MessagesSquare", Component: SettingsScreen }),
     client.addScreen({ id: OPEN_AGENT_SCREEN, title: "Opening…", Component: OpenAgentScreen }),

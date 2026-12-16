@@ -1,3 +1,4 @@
+import type { PluginWorkspaceSnapshot } from "@getpaseo/plugin";
 import { type PluginSidebarItemProps, useWorkspace, useWorkspaces } from "@getpaseo/plugin/client";
 import { SidebarRow } from "@getpaseo/plugin/client/ui";
 import { useEffect, useState } from "react";
@@ -6,8 +7,8 @@ import { chatIndicator, isChatsWorkspace, type ChatsLocation } from "./chats-wor
 import { CHATS_SCREEN } from "./screens";
 import type { Theme } from "./ui";
 
-function ChatsStatus({ workspaceId, theme }: { workspaceId: string; theme: Theme }) {
-  const status = useWorkspace(workspaceId, chatIndicator);
+function ChatsStatus({ workspace, theme }: { workspace: PluginWorkspaceSnapshot["ref"]; theme: Theme }) {
+  const status = useWorkspace(workspace, chatIndicator);
   if (!status) return null;
   if (!status.color) return <ActivityIndicator accessibilityLabel={status.label} color={theme.colors.accent} size="small" />;
   return (
@@ -40,7 +41,7 @@ export function ChatsSidebarItem({
       icon="MessagesSquare"
       active={currentScreen?.screenId === CHATS_SCREEN}
       onPress={() => openScreen({ screenId: CHATS_SCREEN })}
-      trailing={chats && <ChatsStatus workspaceId={chats.id} theme={theme} />}
+      trailing={chats && <ChatsStatus workspace={chats} theme={theme} />}
     />
   );
 }

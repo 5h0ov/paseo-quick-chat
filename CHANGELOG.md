@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0 (2026-12-17)
+
+- With more than one host in Paseo, an arrow beside **Quick chats** lists your hosts, shows each one's chat status and opens its chats. Nothing changes with a single host.
+- A dot beside the arrow means another host has an unread reply (green), needs your input (amber) or has a failed chat (red).
+
+Thanks to [@wooly99](https://github.com/wooly99) for both ([#2](https://github.com/5h0ov/paseo-quick-chat/pull/2)).
+
 ## 0.4.0 (2026-12-16)
 
 - Requires Paseo 0.20 or later.

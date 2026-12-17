@@ -5,6 +5,7 @@
 Talk to an agent in [Paseo](https://paseo.sh) without picking a project first, and connect the chat to a project later if it turns into real work.
 
 - **Chat right away.** Click **Quick chats** in the sidebar and you're in Paseo's own new-chat tab, with its usual provider and model picker. No folder to choose.
+- **Switch hosts.** Click the host name beside **Quick chats** to see each host's status and open its chats. Offline hosts stay in the list. On first use, select the host marked **Set up…** and follow the instructions. Install Quick Chat on each host to switch both ways.
 - **See when a reply is ready.** The sidebar shows a spinner while chats are working or waiting, and a green dot when a reply is ready to review. The dot clears when you read the replies.
 - **All your chats in one place.** They're the agents in the **Quick chats** workspace, listed in the sidebar like any other.
 - **Connect to a project later.** A **Connect to project** button in each chat's message box (or **Connect this chat to a project** in the command center, Ctrl+K / ⌘K) carries the conversation over to an agent in the project you pick. Search your open projects, or any folder on the computer, on any drive.

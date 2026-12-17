@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { chatIndicator, isChatsWorkspace } from "./chats-workspace";
+import { chatIndicator, isChatsWorkspace, isQuickChatTarget, quickChatHosts } from "./chats-workspace";
 
 it("shows a finished reply until Paseo marks it read", () => {
   expect(chatIndicator({ indicator: "running", indicatorLabel: "Working" })).toEqual({ color: null, label: "Working" });
@@ -16,4 +16,35 @@ it("follows the hidden workspace when it is recreated in the same folder", () =>
   expect(isChatsWorkspace(item, location)).toBe(true);
   expect(isChatsWorkspace({ ...item, background: false }, location)).toBe(false);
   expect(isChatsWorkspace({ ...item, directory: item.directory + "/other" }, location)).toBe(false);
+});
+
+it("recognises Quick chats on other hosts without matching ordinary projects or archived workspaces", () => {
+  const item = { background: true, archivingAt: null, title: "Quick chats", directory: "/home/ada/.paseo/quick-chat" };
+  expect(isQuickChatTarget(item)).toBe(true);
+  expect(isQuickChatTarget({ ...item, directory: "D:\\Users\\bob\\.paseo\\quick-chat\\" })).toBe(true);
+  expect(isQuickChatTarget({ ...item, background: false })).toBe(false);
+  expect(isQuickChatTarget({ ...item, archivingAt: "now" })).toBe(false);
+  expect(isQuickChatTarget({ ...item, title: "Another plugin" })).toBe(false);
+  expect(isQuickChatTarget({ ...item, directory: "/home/ada/quick-chat" })).toBe(false);
+  expect(isQuickChatTarget({ ...item, directory: item.directory + "-backup" })).toBe(false);
+});
+
+it("keeps status and destination on the same host, even with duplicate labels and workspace IDs", () => {
+  const hosts = ["a", "b", "c"].map((serverId) => ({ serverId, label: "Laptop", status: "online" as const }));
+  const refs = ["b", "a"].map((hostId) => ({ kind: "workspace" as const, key: hostId + ":1", hostId, id: "1" }));
+  const menu = quickChatHosts("a", hosts, refs);
+  expect(menu.map((item) => item.workspace?.hostId)).toEqual(["a", "b", undefined]);
+  expect(menu[0]).toMatchObject({ selected: true, hint: null });
+  expect(menu[2]).toMatchObject({ selected: false, disabled: false, hint: "Set up…" });
+});
+
+it("keeps the local shortcut available before setup and ignores stale workspaces on offline hosts", () => {
+  const menu = quickChatHosts("a", [
+    { serverId: "a", label: "Home", status: "online" },
+    { serverId: "b", label: "Office", status: "offline" },
+    { serverId: "c", label: "Server", status: "connecting" },
+  ], [{ kind: "workspace", hostId: "b", key: "b:1", id: "1" }]);
+  expect(menu[0]).toMatchObject({ selected: true, disabled: false, hint: null });
+  expect(menu[1]).toMatchObject({ disabled: true, workspace: undefined, hint: "Offline" });
+  expect(menu[2]).toMatchObject({ disabled: true, hint: "Connecting…" });
 });

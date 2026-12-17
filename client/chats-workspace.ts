@@ -1,5 +1,5 @@
 import type { PluginWorkspaceSnapshot } from "@getpaseo/plugin";
-import type { PluginClientContext } from "@getpaseo/plugin/client";
+import type { PluginClientContext, PluginHostSummary } from "@getpaseo/plugin/client";
 import { openChats } from "../shared/rpc";
 
 export interface ChatsLocation {
@@ -37,6 +37,22 @@ export function chatsWorkspace(client: Pick<PluginClientContext, "rpc">): () => 
 
 // On Windows the app and the daemon can use different separators for the same folder.
 const norm = (value: string) => value.replace(/[\\/]+/g, "/").replace(/\/$/, "").toLowerCase();
+
+/** Other hosts have their own home directories. Only offer the plugin's live background workspace. */
+export function isQuickChatTarget(item: Pick<PluginWorkspaceSnapshot, "background" | "archivingAt" | "directory" | "title">) {
+  return item.background && !item.archivingAt && item.title === "Quick chats" && norm(item.directory).endsWith("/.paseo/quick-chat");
+}
+
+/** Keep disconnected hosts visible, but never offer a cached workspace on one. */
+export function quickChatHosts(current: string, hosts: readonly PluginHostSummary[], workspaces: readonly PluginWorkspaceSnapshot["ref"][]) {
+  return hosts.map(({ serverId, label, status }) => {
+    const selected = serverId === current;
+    const disabled = status !== "online";
+    const workspace = disabled ? undefined : workspaces.find((ref) => ref.hostId === serverId);
+    const hint = disabled ? (status === "connecting" ? "Connecting…" : "Offline") : !selected && !workspace ? "Set up…" : null;
+    return { serverId, label, selected, disabled, workspace, hint };
+  });
+}
 
 /** Archiving and reopening Quick chats gives the same folder a new workspace ID. */
 export function isChatsWorkspace(item: Pick<PluginWorkspaceSnapshot, "background" | "archivingAt" | "directory" | "id">, location: ChatsLocation | null) {

@@ -1,9 +1,9 @@
 import type { PluginWorkspaceSnapshot } from "@getpaseo/plugin";
-import { type PluginSidebarItemProps, useWorkspace, useWorkspaces } from "@getpaseo/plugin/client";
-import { SidebarRow } from "@getpaseo/plugin/client/ui";
+import { type PluginPopoverProps, type PluginSidebarItemProps, useHosts, useWorkspace, useWorkspaces } from "@getpaseo/plugin/client";
+import { Icon, ScrollView, SidebarRow } from "@getpaseo/plugin/client/ui";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, View } from "react-native";
-import { chatIndicator, isChatsWorkspace, type ChatsLocation } from "./chats-workspace";
+import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { chatIndicator, isChatsWorkspace, isQuickChatTarget, quickChatHosts, type ChatsLocation } from "./chats-workspace";
 import { CHATS_SCREEN } from "./screens";
 import type { Theme } from "./ui";
 
@@ -21,13 +21,57 @@ function ChatsStatus({ workspace, theme }: { workspace: PluginWorkspaceSnapshot[
   );
 }
 
+function HostMenu({ host, theme, layout, openScreen }: PluginPopoverProps) {
+  const hosts = useHosts();
+  const [hovered, setHovered] = useState<string | null>(null);
+  const workspaces = useWorkspaces({ where: isQuickChatTarget });
+  const { colors } = theme;
+  const choices = quickChatHosts(host.id, hosts, workspaces);
+  return (
+    <ScrollView style={{ maxHeight: layout.compact ? 360 : 400 }} contentContainerStyle={{ padding: 6, gap: 2 }}>
+      {choices.map(({ serverId, label, workspace, selected, disabled, hint }) => (
+        <Pressable
+          key={serverId}
+          accessibilityRole="button"
+          disabled={disabled}
+          accessibilityState={{ selected, disabled }}
+          accessibilityLabel={hint ? `${label}, ${hint}` : `Open Quick chats on ${label}`}
+          onPress={() => openScreen({ screenId: CHATS_SCREEN, params: selected ? {} : { fromHost: host.id, targetHost: serverId } })}
+          onHoverIn={() => setHovered(serverId)}
+          onHoverOut={() => setHovered(null)}
+          style={({ pressed }) => ({
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 10,
+            paddingHorizontal: 10,
+            minHeight: layout.compact ? 44 : 36,
+            borderRadius: 7,
+            backgroundColor: pressed || hovered === serverId ? colors.surface2 : selected ? colors.surface1 : "transparent",
+          })}
+        >
+          <Icon name="Monitor" size={16} color={colors.foregroundMuted} />
+          <Text numberOfLines={1} style={{ flex: 1, color: disabled ? colors.foregroundMuted : colors.foreground, fontSize: theme.fontSize?.base ?? 14 }}>
+            {label}
+          </Text>
+          {hint && <Text style={{ color: colors.foregroundMuted, fontSize: theme.fontSize?.sm ?? 12 }}>{hint}</Text>}
+          {workspace && <ChatsStatus workspace={workspace} theme={theme} />}
+          {selected && <Icon name="Check" size={16} color={colors.accent} />}
+        </Pressable>
+      ))}
+    </ScrollView>
+  );
+}
+
 export function ChatsSidebarItem({
   workspace,
   host,
+  layout,
   theme,
   currentScreen,
   openScreen,
+  openPopover,
 }: PluginSidebarItemProps & { workspace: () => Promise<ChatsLocation> }) {
+  const hosts = useHosts();
   const [location, setLocation] = useState<ChatsLocation | null>(null);
   useEffect(() => {
     // Share the lookup with the composer pills. Keep the shortcut usable if it fails.
@@ -35,13 +79,40 @@ export function ChatsSidebarItem({
   }, [workspace]);
 
   const [chats] = useWorkspaces({ hosts: [host.id], where: (item) => isChatsWorkspace(item, location) });
+  const status = chats && <ChatsStatus workspace={chats} theme={theme} />;
+  const canSwitch = hosts.some((item) => item.serverId !== host.id);
 
   return (
     <SidebarRow
       icon="MessagesSquare"
       active={currentScreen?.screenId === CHATS_SCREEN}
       onPress={() => openScreen({ screenId: CHATS_SCREEN })}
-      trailing={chats && <ChatsStatus workspace={chats} theme={theme} />}
+      trailing={canSwitch ? (
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+          {status}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Switch Quick chats host, current host: ${host.label}`}
+            onPress={() => openPopover(HostMenu)}
+            style={({ pressed }) => ({
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 3,
+              paddingHorizontal: 5,
+              minHeight: layout.compact ? 44 : 26,
+              minWidth: 44,
+              justifyContent: "center",
+              borderRadius: 6,
+              backgroundColor: pressed ? theme.colors.surface2 : "transparent",
+            })}
+          >
+            <Text numberOfLines={1} ellipsizeMode="middle" style={{ maxWidth: layout.compact ? 86 : 116, color: theme.colors.foregroundMuted, fontSize: theme.fontSize?.sm ?? 12 }}>
+              {host.label}
+            </Text>
+            <Icon name="ChevronDown" size={13} color={theme.colors.foregroundMuted} />
+          </Pressable>
+        </View>
+      ) : status}
     />
   );
 }

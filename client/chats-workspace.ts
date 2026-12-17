@@ -54,6 +54,17 @@ export function quickChatHosts(current: string, hosts: readonly PluginHostSummar
   });
 }
 
+/** One dot for the other hosts. Use only Paseo's live status, so reading on any client clears it. */
+export function otherHostIndicator(groups: readonly { key: string }[]) {
+  if (groups.some(({ key }) => key === "needs_input")) {
+    return { color: "statusWarning", label: "A quick chat needs input on another host" } as const;
+  }
+  if (groups.some(({ key }) => key === "attention")) {
+    return { color: "statusSuccess", label: "Unread Quick chats on another host" } as const;
+  }
+  return null;
+}
+
 /** Archiving and reopening Quick chats gives the same folder a new workspace ID. */
 export function isChatsWorkspace(item: Pick<PluginWorkspaceSnapshot, "background" | "archivingAt" | "directory" | "id">, location: ChatsLocation | null) {
   if (!location || !item.background || item.archivingAt) return false;

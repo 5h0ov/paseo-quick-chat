@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { chatIndicator, isChatsWorkspace, isQuickChatTarget, quickChatHosts } from "./chats-workspace";
+import { chatIndicator, isChatsWorkspace, isQuickChatTarget, otherHostIndicator, quickChatHosts } from "./chats-workspace";
 
 it("shows a finished reply until Paseo marks it read", () => {
   expect(chatIndicator({ indicator: "running", indicatorLabel: "Working" })).toEqual({ color: null, label: "Working" });
@@ -8,6 +8,16 @@ it("shows a finished reply until Paseo marks it read", () => {
     label: "Ready to review",
   });
   expect(chatIndicator({ indicator: "done", indicatorLabel: "Done" })).toBeNull();
+});
+
+it("shows one remote notice, prioritises input and clears it when the host marks replies read", () => {
+  const unread = { key: "attention" };
+  const input = { key: "needs_input" };
+  expect(otherHostIndicator([unread, input])?.color).toBe("statusWarning");
+  expect(otherHostIndicator([input, unread])?.color).toBe("statusWarning");
+  expect(otherHostIndicator([unread, { key: "running" }])?.color).toBe("statusSuccess");
+  expect(otherHostIndicator([{ key: "done" }, { key: "running" }, { key: "waiting" }])).toBeNull();
+  expect(otherHostIndicator([])).toBeNull();
 });
 
 it("follows the hidden workspace when it is recreated in the same folder", () => {

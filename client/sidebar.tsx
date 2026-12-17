@@ -3,7 +3,7 @@ import { type PluginPopoverProps, type PluginSidebarItemProps, useHosts, useWork
 import { Icon, ScrollView, SidebarRow } from "@getpaseo/plugin/client/ui";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
-import { chatIndicator, isChatsWorkspace, isQuickChatTarget, quickChatHosts, type ChatsLocation } from "./chats-workspace";
+import { chatIndicator, isChatsWorkspace, isQuickChatTarget, otherHostIndicator, quickChatHosts, type ChatsLocation } from "./chats-workspace";
 import { CHATS_SCREEN } from "./screens";
 import type { Theme } from "./ui";
 
@@ -11,12 +11,16 @@ function ChatsStatus({ workspace, theme }: { workspace: PluginWorkspaceSnapshot[
   const status = useWorkspace(workspace, chatIndicator);
   if (!status) return null;
   if (!status.color) return <ActivityIndicator accessibilityLabel={status.label} color={theme.colors.accent} size="small" />;
+  return <StatusDot color={theme.colors[status.color]} label={status.label} />;
+}
+
+function StatusDot({ color, label }: { color: string; label?: string }) {
   return (
     <View
       accessible
       accessibilityRole="image"
-      accessibilityLabel={status.label}
-      style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: theme.colors[status.color] }}
+      accessibilityLabel={label}
+      style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: color }}
     />
   );
 }
@@ -81,6 +85,13 @@ export function ChatsSidebarItem({
   const [chats] = useWorkspaces({ hosts: [host.id], where: (item) => isChatsWorkspace(item, location) });
   const status = chats && <ChatsStatus workspace={chats} theme={theme} />;
   const canSwitch = hosts.some((item) => item.serverId !== host.id);
+  const others = useWorkspaces({
+    hosts: hosts.filter((item) => item.serverId !== host.id && item.status === "online").map((item) => item.serverId),
+    where: isQuickChatTarget,
+    groupBy: (item) => item.indicator,
+  });
+  const notice = otherHostIndicator(others);
+  const switchLabel = `Switch Quick chats host, current host: ${host.label}`;
 
   return (
     <SidebarRow
@@ -92,7 +103,7 @@ export function ChatsSidebarItem({
           {status}
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`Switch Quick chats host, current host: ${host.label}`}
+            accessibilityLabel={notice ? `${switchLabel}. ${notice.label}` : switchLabel}
             onPress={() => openPopover(HostMenu)}
             style={({ pressed }) => ({
               flexDirection: "row",
@@ -106,10 +117,15 @@ export function ChatsSidebarItem({
               backgroundColor: pressed ? theme.colors.surface2 : "transparent",
             })}
           >
-            <Text numberOfLines={1} ellipsizeMode="middle" style={{ maxWidth: layout.compact ? 86 : 116, color: theme.colors.foregroundMuted, fontSize: theme.fontSize?.sm ?? 12 }}>
+            <Text
+              numberOfLines={1}
+              ellipsizeMode="middle"
+              style={{ maxWidth: 116, color: theme.colors.foregroundMuted, fontSize: theme.fontSize?.sm ?? 12 }}
+            >
               {host.label}
             </Text>
             <Icon name="ChevronDown" size={13} color={theme.colors.foregroundMuted} />
+            {notice && <StatusDot color={theme.colors[notice.color]} label={notice.label} />}
           </Pressable>
         </View>
       ) : status}

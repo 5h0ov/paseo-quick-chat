@@ -14,6 +14,10 @@ function ChatsStatus({ workspace, theme }: { workspace: PluginWorkspaceSnapshot[
   return <StatusDot color={theme.colors[status.color]} label={status.label} />;
 }
 
+/** Where Paseo centres the sidebar's own arrows, from the row's right edge, and the padding it gives a row there. */
+const ARROW_INSET = 14;
+const ROW_PADDING = 8;
+
 function StatusDot({ color, label }: { color: string; label?: string }) {
   return (
     <View
@@ -92,6 +96,7 @@ export function ChatsSidebarItem({
   });
   const notice = otherHostIndicator(others);
   const [hovered, setHovered] = useState(false);
+  const buttonSize = layout.compact ? 44 : 26;
   const switchLabel = `Switch Quick chats host, current host: ${host.label}`;
 
   return (
@@ -109,20 +114,24 @@ export function ChatsSidebarItem({
             onHoverIn={() => setHovered(true)}
             onHoverOut={() => setHovered(false)}
             style={({ pressed }) => ({
-              flexDirection: "row",
               alignItems: "center",
-              gap: 3,
-              paddingHorizontal: 5,
-              minHeight: layout.compact ? 44 : 26,
-              minWidth: layout.compact ? 44 : 26,
               justifyContent: "center",
+              width: buttonSize,
+              height: buttonSize,
+              // In line with the arrows of the projects below.
+              marginRight: ARROW_INSET - ROW_PADDING - buttonSize / 2,
               borderRadius: 6,
               backgroundColor: pressed || hovered ? theme.colors.surface2 : "transparent",
             })}
           >
             {/* No host name here: beside a dot it pushes "Quick chats" onto a second line. The menu has it. */}
             <Icon name="ChevronDown" size={14} color={theme.colors.foregroundMuted} />
-            {notice && <StatusDot color={theme.colors[notice.color]} label={notice.label} />}
+            {/* On the arrow's corner, so the arrow doesn't move when it appears. */}
+            {notice && (
+              <View style={{ position: "absolute", top: buttonSize / 2 - 11, left: buttonSize / 2 + 3 }}>
+                <StatusDot color={theme.colors[notice.color]} label={notice.label} />
+              </View>
+            )}
           </Pressable>
         </View>
       ) : status}

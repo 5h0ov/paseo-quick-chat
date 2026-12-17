@@ -49,7 +49,7 @@ export function quickChatHosts(current: string, hosts: readonly PluginHostSummar
     const selected = serverId === current;
     const disabled = status !== "online";
     const workspace = disabled ? undefined : workspaces.find((ref) => ref.hostId === serverId);
-    const hint = disabled ? (status === "connecting" ? "Connecting…" : "Offline") : !selected && !workspace ? "Set up…" : null;
+    const hint = disabled ? (status === "connecting" ? "Connecting…" : "Offline") : !selected && !workspace ? "Not set up" : null;
     return { serverId, label, selected, disabled, workspace, hint };
   });
 }
@@ -58,6 +58,9 @@ export function quickChatHosts(current: string, hosts: readonly PluginHostSummar
 export function otherHostIndicator(groups: readonly { key: string }[]) {
   if (groups.some(({ key }) => key === "needs_input")) {
     return { color: "statusWarning", label: "A quick chat needs input on another host" } as const;
+  }
+  if (groups.some(({ key }) => key === "failed")) {
+    return { color: "statusDanger", label: "A quick chat failed on another host" } as const;
   }
   if (groups.some(({ key }) => key === "attention")) {
     return { color: "statusSuccess", label: "Unread Quick chats on another host" } as const;

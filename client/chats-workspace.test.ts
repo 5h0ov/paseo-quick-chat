@@ -15,6 +15,8 @@ it("shows one remote notice, prioritises input and clears it when the host marks
   const input = { key: "needs_input" };
   expect(otherHostIndicator([unread, input])?.color).toBe("statusWarning");
   expect(otherHostIndicator([input, unread])?.color).toBe("statusWarning");
+  expect(otherHostIndicator([unread, { key: "failed" }])?.color).toBe("statusDanger");
+  expect(otherHostIndicator([input, { key: "failed" }])?.color).toBe("statusWarning");
   expect(otherHostIndicator([unread, { key: "running" }])?.color).toBe("statusSuccess");
   expect(otherHostIndicator([{ key: "done" }, { key: "running" }, { key: "waiting" }])).toBeNull();
   expect(otherHostIndicator([])).toBeNull();
@@ -45,7 +47,7 @@ it("keeps status and destination on the same host, even with duplicate labels an
   const menu = quickChatHosts("a", hosts, refs);
   expect(menu.map((item) => item.workspace?.hostId)).toEqual(["a", "b", undefined]);
   expect(menu[0]).toMatchObject({ selected: true, hint: null });
-  expect(menu[2]).toMatchObject({ selected: false, disabled: false, hint: "Set up…" });
+  expect(menu[2]).toMatchObject({ selected: false, disabled: false, hint: "Not set up" });
 });
 
 it("keeps the local shortcut available before setup and ignores stale workspaces on offline hosts", () => {

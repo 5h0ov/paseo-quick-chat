@@ -91,6 +91,7 @@ export function ChatsSidebarItem({
     groupBy: (item) => item.indicator,
   });
   const notice = otherHostIndicator(others);
+  const [hovered, setHovered] = useState(false);
   const switchLabel = `Switch Quick chats host, current host: ${host.label}`;
 
   return (
@@ -105,26 +106,22 @@ export function ChatsSidebarItem({
             accessibilityRole="button"
             accessibilityLabel={notice ? `${switchLabel}. ${notice.label}` : switchLabel}
             onPress={() => openPopover(HostMenu)}
+            onHoverIn={() => setHovered(true)}
+            onHoverOut={() => setHovered(false)}
             style={({ pressed }) => ({
               flexDirection: "row",
               alignItems: "center",
               gap: 3,
               paddingHorizontal: 5,
               minHeight: layout.compact ? 44 : 26,
-              minWidth: 44,
+              minWidth: layout.compact ? 44 : 26,
               justifyContent: "center",
               borderRadius: 6,
-              backgroundColor: pressed ? theme.colors.surface2 : "transparent",
+              backgroundColor: pressed || hovered ? theme.colors.surface2 : "transparent",
             })}
           >
-            <Text
-              numberOfLines={1}
-              ellipsizeMode="middle"
-              style={{ maxWidth: 116, color: theme.colors.foregroundMuted, fontSize: theme.fontSize?.sm ?? 12 }}
-            >
-              {host.label}
-            </Text>
-            <Icon name="ChevronDown" size={13} color={theme.colors.foregroundMuted} />
+            {/* No host name here: beside a dot it pushes "Quick chats" onto a second line. The menu has it. */}
+            <Icon name="ChevronDown" size={14} color={theme.colors.foregroundMuted} />
             {notice && <StatusDot color={theme.colors[notice.color]} label={notice.label} />}
           </Pressable>
         </View>

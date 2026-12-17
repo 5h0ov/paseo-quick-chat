@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.1 (2026-12-17)
+
+- The host arrow beside **Quick chats** lines up with the arrows of the projects below, and stays in place when a dot appears.
+
 ## 0.5.0 (2026-12-17)
 
 - With more than one host in Paseo, an arrow beside **Quick chats** lists your hosts, shows each one's chat status and opens its chats. Nothing changes with a single host.
